@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import KnotArt from '../components/KnotArt.vue'
 import { courses } from '../data/pankou'
+import { lessonVideos } from '../data/lessonVideos'
 import { markViewed, stepsFor, viewer } from '../data/demoStore'
 
 const route = useRoute()
@@ -10,6 +11,18 @@ const course = computed(() => courses.find(item => item.id === route.params.id))
 const selected = ref(0)
 const viewed = computed(() => stepsFor(viewer.value?.id, course.value?.id))
 const step = computed(() => course.value?.steps[selected.value])
+const video = computed(() => lessonVideos[course.value?.id])
+const player = ref(null)
+const mediaBase = import.meta.env.BASE_URL + 'media/'
+const videoFailed = ref(false)
+
+watch(video, () => { videoFailed.value = false })
+
+function jumpToStep() {
+  const seconds = video.value?.chapters?.[selected.value]
+  if (!player.value || !Number.isFinite(seconds)) return
+  player.value.currentTime = seconds
+}
 
 watch([course, () => viewer.value?.id], () => {
   const firstUnread = course.value?.steps.findIndex((_, index) => !viewed.value.includes(index))
@@ -41,6 +54,16 @@ watch([course, () => viewer.value?.id], () => {
           <p class="muted">材料与工具<br>{{ course.supplies }}</p>
         </aside>
         <article class="panel lesson">
+          <figure v-if="video" class="lesson-video">
+            <video v-if="!videoFailed" ref="player" :key="video.file" :src="mediaBase + video.file"
+              controls playsinline preload="metadata" @error="videoFailed = true">
+              <track v-if="video.captions" kind="captions" label="中文" srclang="zh" :src="mediaBase + video.captions">
+            </video>
+            <figcaption v-if="videoFailed">视频暂时无法播放，可以继续查看下面的图文步骤。</figcaption>
+            <figcaption v-else-if="video.credit">{{ video.credit }}</figcaption>
+            <button v-if="!videoFailed && Number.isFinite(video.chapters?.[selected])"
+              class="btn secondary small" @click="jumpToStep">定位到本步骤</button>
+          </figure>
           <figure class="art-panel palette-1">
             <KnotArt :design="step.art" :label="step.title + '配套造型示意图'" />
             <figcaption>练习造型示意</figcaption>

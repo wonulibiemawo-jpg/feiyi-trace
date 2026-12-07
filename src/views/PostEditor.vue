@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { postTypes } from '../data/pankou'
-import { demo, newId, notify, updateDemo, viewer } from '../data/demoStore'
+import { demo, newId, notify, saveChange, viewer } from '../data/demoStore'
 
 const route = useRoute()
 const router = useRouter()
@@ -68,13 +68,14 @@ async function save() {
     date: new Date().toLocaleDateString('zh-CN'),
   }
   try {
-    if (updateDemo(state => {
+    const saved = await saveChange('savePost', { ...post, id: existing.value?.id }, state => {
       const index = state.posts.findIndex(item => item.id === post.id)
       if (index < 0) state.posts.unshift(post)
       else state.posts[index] = post
-    })) {
+    })
+    if (saved) {
       notify('帖子已提交，审核通过后将公开展示')
-      await router.push({ name: 'post', params: { id: post.id } })
+      await router.push({ name: 'post', params: { id: saved.result?.id || post.id } })
     }
   } finally {
     submitting.value = false
@@ -93,7 +94,7 @@ async function save() {
       <label>标题<input v-model.trim="title" required minlength="4" maxlength="60" placeholder="给作品或问题起个标题"></label>
       <label>正文<textarea v-model.trim="body" required minlength="10" maxlength="1500" rows="6" placeholder="写下制作过程、用到的材料或遇到的问题"></textarea></label>
       <label>添加图片（可选）<input type="file" accept="image/jpeg,image/png,image/webp" multiple :disabled="reading || images.length >= 2" @change="pickImages"></label>
-      <p class="muted">最多 2 张 JPG、PNG 或 WebP 图片，每张不超过 350 KB。图片只保存在本机浏览器。</p>
+      <p class="muted">最多 2 张 JPG、PNG 或 WebP 图片，每张不超过 350 KB。</p>
       <div v-if="images.length" class="grid two post-images">
         <figure v-for="(src, index) in images" :key="index"><img :src="src" :alt="'待提交图片 ' + (index + 1)"><button type="button" class="text-link" @click="images.splice(index, 1)">移除图片 {{ index + 1 }}</button></figure>
       </div>

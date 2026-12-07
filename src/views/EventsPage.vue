@@ -1,27 +1,27 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { demo, eventStatus, eventTime, notify, registrationCount, updateDemo, viewer } from '../data/demoStore'
+import { demo, eventStatus, eventTime, notify, registrationCount, saveChange, eventDeadline, viewer } from '../data/demoStore'
 
 const route = useRoute()
 const event = computed(() => demo.value.events.find(item => item.id === route.params.id))
 const registration = computed(() => demo.value.registrations.find(item => item.eventId === event.value?.id && item.owner === viewer.value?.id))
 const registered = computed(() => registration.value?.status === 'active')
-const canCancel = computed(() => event.value?.status === 'open' && Date.now() < new Date(event.value.deadline).getTime())
+const canCancel = computed(() => event.value?.status === 'open' && Date.now() < eventDeadline(event.value.deadline))
 
-function register() {
+async function register() {
   if (!event.value || !viewer.value || registered.value || eventStatus(event.value) !== '开放报名') return
-  if (updateDemo(state => {
+  if (await saveChange('register', { id: event.value.id }, state => {
     const item = state.registrations.find(record => record.eventId === event.value.id && record.owner === viewer.value.id)
     if (item) item.status = 'active'
     else state.registrations.push({ eventId: event.value.id, owner: viewer.value.id, status: 'active' })
   })) notify('已完成模拟报名')
 }
 
-function cancel() {
+async function cancel() {
   if (!event.value || !viewer.value || !registered.value || !canCancel.value
-    || Date.now() >= new Date(event.value.deadline).getTime()) return
-  if (updateDemo(state => {
+    || Date.now() >= eventDeadline(event.value.deadline)) return
+  if (await saveChange('cancelRegistration', { id: event.value.id }, state => {
     state.registrations.find(item => item.eventId === event.value.id && item.owner === viewer.value.id).status = 'cancelled'
   })) notify('已取消报名')
 }

@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { postStatuses, postTypes } from '../data/pankou'
-import { demo, newId, notify, updateDemo, viewer } from '../data/demoStore'
+import { demo, newId, notify, saveChange, serverMode, viewer } from '../data/demoStore'
 
 const route = useRoute()
 const activeType = ref('')
@@ -17,10 +17,10 @@ watch(() => route.params.id, () => {
   replyTo.value = null
 })
 
-function comment() {
+async function comment() {
   const text = body.value.trim()
   if (!viewer.value || post.value?.status !== 'approved' || !text || text.length > 500) return
-  if (updateDemo(state => {
+  if (await saveChange('comment', { id: post.value.id, parentId: replyTo.value?.id, body: text }, state => {
     state.comments.push({ id: newId(), postId: post.value.id, owner: viewer.value.id, author: viewer.value.name, body: text, parentId: replyTo.value?.id || '' })
   })) {
     body.value = ''
@@ -66,7 +66,7 @@ function comment() {
       <div v-else class="empty"><h2>帖子不存在或暂未公开</h2><RouterLink class="text-link" :to="{ name: 'community' }">查看公开帖子 ↗</RouterLink></div>
     </template>
     <template v-else>
-      <p class="demo-note">前端演示 · 列表展示已通过审核的本机帖子和示例帖。</p>
+      <p v-if="!serverMode" class="demo-note">前端演示 · 列表展示已通过审核的本机帖子和示例帖。</p>
       <div class="toolbar">
         <div class="filters" aria-label="交流类型">
           <button v-for="type in ['', ...postTypes]" :key="type" class="chip" :aria-pressed="activeType === type" @click="activeType = type">{{ type || '全部' }}</button>

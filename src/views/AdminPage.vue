@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { courses, postStatuses, questions, works } from '../data/pankou'
-import { adminMode, demo, eventStatus, eventTime, newId, notify, registrationCount, updateDemo } from '../data/demoStore'
+import { adminMode, demo, eventStatus, eventTime, newId, notify, registrationCount, saveChange, serverMode, isAdmin } from '../data/demoStore'
 
 const tabs = ['帖子审核', '活动管理', '内容预览']
 const active = ref(tabs[0])
@@ -14,14 +14,14 @@ const rosterId = ref('')
 const roster = computed(() => demo.value.registrations.filter(item => item.eventId === rosterId.value && item.status === 'active')
   .map(item => demo.value.profiles.find(profile => profile.id === item.owner)?.name || '未知档案'))
 
-function review(post, status) {
+async function review(post, status) {
   if (!adminMode.value) return
   const reason = reasons.value[post.id]?.trim() || ''
   if (status === 'rejected' && !reason) {
     notify('退回帖子前请填写审核原因。')
     return
   }
-  if (updateDemo(state => {
+  if (await saveChange('review', { id: post.id, status, reason }, state => {
     const item = state.posts.find(entry => entry.id === post.id)
     item.status = status
     item.reason = status === 'rejected' ? reason : ''
@@ -31,9 +31,9 @@ function review(post, status) {
   }
 }
 
-function deleteComment(id) {
+async function deleteComment(id) {
   if (!adminMode.value || !window.confirm('删除这条评论？')) return
-  if (updateDemo(state => { state.comments = state.comments.filter(item => item.id !== id) })) notify('评论已删除')
+  if (await saveChange('removeComment', { id }, state => { state.comments = state.comments.filter(item => item.id !== id) })) notify('评论已删除')
 }
 
 function editEvent(event) {
@@ -41,7 +41,7 @@ function editEvent(event) {
   editing.value = event ? { ...event } : { id: '', title: '', mode: '线下体验', location: '', description: '', time: '', deadline: '', capacity: 12, status: 'open' }
 }
 
-function saveEvent() {
+async function saveEvent() {
   if (!adminMode.value || !editing.value) return
   const event = { ...editing.value }
   if (!event.title || !event.location || !event.description || !event.time || !event.deadline
@@ -57,7 +57,7 @@ function saveEvent() {
     error.value = '名额不能少于当前有效报名人数。'
     return
   }
-  if (updateDemo(state => {
+  if (await saveChange('saveEvent', event, state => {
     if (event.id) state.events = state.events.map(item => item.id === event.id ? event : item)
     else state.events.unshift({ ...event, id: newId() })
   })) {
@@ -66,9 +66,9 @@ function saveEvent() {
   }
 }
 
-function cancelEvent(event) {
+async function cancelEvent(event) {
   if (!adminMode.value || event.status !== 'open' || !window.confirm('取消该活动并更新有效报名状态？')) return
-  if (updateDemo(state => {
+  if (await saveChange('cancelEvent', { id: event.id }, state => {
     state.events.find(item => item.id === event.id).status = 'cancelled'
     for (const item of state.registrations) {
       if (item.eventId === event.id && item.status === 'active') item.status = 'event-cancelled'
@@ -83,8 +83,9 @@ function cancelEvent(event) {
 <template>
   <section class="shell page narrow">
     <header class="page-heading"><h1>管理演示</h1><p>查看待审帖子、管理测试活动和浏览现有资料。</p></header>
-    <p class="demo-note">前端演示 · 管理身份、审核结果和报名名单仅用于本机流程展示。</p>
-    <div v-if="!adminMode" class="empty"><h2>进入管理预览</h2><button class="btn" @click="adminMode = true">进入管理员演示</button></div>
+    <p v-if="!serverMode" class="demo-note">前端演示 · 管理身份、审核结果和报名名单仅用于本机流程展示。</p>
+    <div v-if="serverMode && !isAdmin" class="empty"><h2>请登录站点管理员账号</h2><RouterLink class="btn" :to="{ name: 'account', query: { next: '/admin' } }">前往个人中心</RouterLink></div>
+    <div v-else-if="!adminMode" class="empty"><h2>进入管理预览</h2><button class="btn" @click="adminMode = true">{{ serverMode ? '进入管理页' : '进入管理员演示' }}</button></div>
     <template v-else>
       <div class="toolbar">
         <div class="filters" aria-label="管理模块"><button v-for="tab in tabs" :key="tab" class="chip" :aria-pressed="active === tab" @click="active = tab">{{ tab }}<template v-if="tab === tabs[0]"> · {{ pending.length }} 待审</template></button></div>

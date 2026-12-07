@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { courses, questions } from '../data/pankou'
-import { demo, newId, updateDemo, viewer } from '../data/demoStore'
+import { demo, newId, saveChange, serverMode, viewer } from '../data/demoStore'
 
 const route = useRoute()
 const router = useRouter()
@@ -40,12 +40,13 @@ async function submit() {
   const id = newId()
   const wrong = selectedQuestions.value.filter(question => answers.value[question.id] !== question.answer).map(question => question.id)
   try {
-    if (updateDemo(state => {
+    const saved = await saveChange('quiz', { course: course.value?.id, retry: previous.value?.id, answers: answers.value }, state => {
       state.attempts.unshift({
         id, owner: viewer.value.id, title: previous.value ? '错题重答' : course.value?.name || '盘扣综合练习',
         date: new Date().toISOString(), total: selectedQuestions.value.length, wrong, answers: { ...answers.value },
       })
-    })) await router.push({ name: 'result', params: { id } })
+    })
+    if (saved) await router.push({ name: 'result', params: { id: saved.result?.id || id } })
   } finally {
     submitting.value = false
   }
@@ -60,7 +61,7 @@ async function submit() {
       <p>{{ isResult ? '查看得分、错题解析和对应学习资料。' : '用几道题检查对盘扣样式、材料与操作顺序的理解。' }}</p>
     </header>
     <div v-if="!viewer" class="empty">
-      <h2>登录体验账户后继续</h2><p>答题与错题记录会保存在当前浏览器。</p>
+      <h2>登录体验账户后继续</h2><p>{{ serverMode ? '答题记录会保存到你的账号。' : '答题与错题记录会保存在当前浏览器。' }}</p>
       <RouterLink class="btn" :to="{ name: 'account', query: { next: route.fullPath } }">前往个人中心</RouterLink>
     </div>
     <template v-else-if="isResult">

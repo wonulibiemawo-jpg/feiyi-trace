@@ -1,5 +1,49 @@
-# Vue 3 + Vite
+# 上海盘扣文化网站
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+上海中侨职业技术大学数字媒体技术专业毕业设计。网站提供盘扣图鉴、分步骤学习、知识练习、作品交流和体验活动。
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## 本地预览
+
+需要 Node.js 24。用 PowerShell 在项目目录运行：
+
+```powershell
+npm.cmd ci
+npm.cmd run dev -- --host 127.0.0.1
+```
+
+已有依赖时可以跳过第一行。保持终端打开，在 Edge 或 Chrome 地址栏输入终端显示的 Local 地址，通常为 http://127.0.0.1:5173/feiyi-trace/ 。
+
+进入「个人中心」注册一个体验账号。注册后可以收藏、记录学习进度、交卷、发帖和报名。数据库由服务端在 `.pankou-data/` 自动初始化，关闭页面或重启服务后记录仍可读取。初版的旧浏览器演示记录保留在静态预览里，本地服务使用单独的账号和记录。
+
+### 管理页
+
+需要演示审核时，在启动服务前于同一个 PowerShell 设置独立的测试密码：
+
+```powershell
+$env:PANKOU_ADMIN_PASSWORD = Read-Host '输入本地管理员测试密码（至少10位）'
+npm.cmd run dev -- --host 127.0.0.1
+```
+
+在「个人中心」用昵称「站点管理员」和刚设置的密码登录，再从页脚进入管理页。管理员可审核帖子、管理评论、创建或取消测试活动及查看报名名单。
+
+### 构建
+
+`npm.cmd run build` 产出静态站点。静态站点使用浏览器内的演示数据和记录，本地开发入口使用服务端账户和 SQLite。初版判分结果由服务端计算，题目与解析素材仍随前端发布，适用于学习练习。
+
+## 实拍视频录入
+
+先确认演示者同意公开以及署名方式。把视频和可选的 WebVTT 字幕放在 `public/media/`，再编辑 `src/data/lessonVideos.js`。教程编号是 `cord`、`pipa`、`flower`。例如：
+
+```js
+export const lessonVideos = {
+  pipa: { file: 'pipa.mp4', credit: '演示或拍摄署名', chapters: [0, 45, 120], captions: 'pipa.zh.vtt' },
+}
+```
+
+`chapters` 依步骤顺序填写秒数。视频素材目录默认由本地管理，制作最终部署包时应另行加入已获发布授权的文件。
+
+## 当前交付范围
+
+- 本地初版采用 Vue 3、Vite 和 Node 内置 SQLite，覆盖账号、收藏、进度、判分、错题重做、发帖审核、评论和活动报名。
+- 图鉴、教程和题目由源文件维护，管理页提供内容预览。Express、MySQL 业务表及资料增删改后台仍待接入。
+- 图片为示意，活动为测试数据。实拍、正式活动和试用记录按实际收集补充。

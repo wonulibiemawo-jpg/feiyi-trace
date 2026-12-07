@@ -1,12 +1,21 @@
 <script setup>
 import NavBar from './components/NavBar.vue'
-import { notice } from './data/demoStore'
+import { onMounted } from 'vue'
+import { connectionError, notice, ready, refresh } from './data/demoStore'
+
+onMounted(refresh)
 </script>
 
 <template>
   <NavBar />
   <main id="main-content" class="site-main">
-    <RouterView />
+    <section v-if="!ready || connectionError" class="shell page">
+      <div class="panel" role="status">
+        <p>{{ connectionError || '正在连接网站服务…' }}</p>
+        <button v-if="connectionError" class="btn" @click="refresh">重新连接</button>
+      </div>
+    </section>
+    <RouterView v-else />
   </main>
   <footer class="site-footer">
     <div class="shell footer-inner">

@@ -2,11 +2,13 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { courses, postStatuses, works } from '../data/pankou'
-import { demo, eventTime, favoritesFor, notify, signIn, signOut, stepsFor, updateDemo, viewer } from '../data/demoStore'
+import { demo, eventTime, favoritesFor, notify, signIn, signOut, stepsFor, saveChange, serverMode, viewer } from '../data/demoStore'
 
 const route = useRoute()
 const router = useRouter()
 const nickname = ref('')
+const password = ref('')
+const entering = ref(false)
 const active = ref('收藏')
 const tabs = ['收藏', '学习记录', '答题记录', '报名记录', '我的帖子']
 const ownWorks = computed(() => works.filter(work => favoritesFor(viewer.value?.id).includes(work.id)))
@@ -16,15 +18,20 @@ const ownPosts = computed(() => demo.value.posts.filter(item => item.owner === v
 const ownRegistrations = computed(() => demo.value.registrations.filter(item => item.owner === viewer.value?.id)
   .map(item => ({ ...item, event: demo.value.events.find(event => event.id === item.eventId) })).filter(item => item.event))
 
-function login(name) {
-  if (!signIn(name)) return
+async function login(name, signup = false) {
+  if (entering.value) return
+  entering.value = true
+  const success = await signIn(name, password.value, signup)
+  entering.value = false
+  if (!success) return
+  password.value = ''
   const next = route.query.next
   if (typeof next === 'string' && /^\/(?![\\/])/.test(next) && router.resolve(next).name !== 'account') router.push(next)
 }
 
-function deletePost(post) {
+async function deletePost(post) {
   if (post.owner !== viewer.value?.id || !window.confirm('删除这篇帖子及其评论？')) return
-  if (updateDemo(state => {
+  if (await saveChange('removePost', { id: post.id }, state => {
     state.posts = state.posts.filter(item => item.id !== post.id)
     state.comments = state.comments.filter(item => item.postId !== post.id)
   })) notify('帖子已删除')
@@ -34,13 +41,15 @@ function deletePost(post) {
 <template>
   <section class="shell page narrow">
     <header class="page-heading"><h1>个人中心</h1><p>查看你的收藏、学习记录、报名和帖子。</p></header>
-    <p class="demo-note">前端演示 · 体验昵称、记录和图片保存在当前浏览器。请勿填写个人敏感信息。</p>
+    <p v-if="!serverMode" class="demo-note">前端演示 · 体验昵称、记录和图片保存在当前浏览器。请勿填写个人敏感信息。</p>
     <form v-if="!viewer" class="panel account-form" @submit.prevent="login(nickname)">
-      <h2>进入体验账户</h2><p>使用新昵称创建本机档案，使用已有昵称继续体验。</p>
+      <h2>{{ serverMode ? '账户登录' : '进入体验账户' }}</h2><p>{{ serverMode ? '第一次使用请先注册，登录后可继续之前的学习。' : '使用新昵称创建本机档案，使用已有昵称继续体验。' }}</p>
       <label>体验昵称<input v-model.trim="nickname" required minlength="2" maxlength="16" placeholder="输入 2–16 个字符"></label>
+      <label v-if="serverMode">密码<input v-model="password" required type="password" minlength="8" maxlength="128" autocomplete="current-password"></label>
       <div class="actions">
-        <button class="btn">进入个人中心</button>
-        <button type="button" class="btn secondary" @click="login('体验学员')">使用体验学员</button>
+        <button v-if="serverMode" type="button" class="btn secondary" :disabled="entering" @click="login(nickname, true)">注册</button>
+        <button class="btn" :disabled="entering">{{ serverMode ? '登录' : '进入个人中心' }}</button>
+        <button type="button" class="btn secondary" v-if="!serverMode" @click="login('体验学员')">使用体验学员</button>
       </div>
     </form>
     <template v-else>
