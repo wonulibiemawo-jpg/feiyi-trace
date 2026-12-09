@@ -21,7 +21,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 280px; line-height: 1.65; }
 #app { display: flex; flex-direction: column; min-height: 100vh; }
-.site-main { flex: 1; }
+.site-main { flex: 1; position: relative; overflow: clip; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
@@ -215,8 +215,25 @@ a.record-row:hover { color: var(--red); }
 :where(.text-link, .back):active { text-decoration: underline; filter: brightness(.75); }
 
 /* Keep the arriving page in normal flow for route scroll restoration and anchors. */
-.page-change-leave-active, .content-change-leave-active { display: none; }
-.page-change-enter-active { animation: content-in 240ms cubic-bezier(.2, .7, .3, 1) both; }
+.content-change-leave-active { display: none; }
+.page-change-leave-active {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  animation: page-out 140ms ease-out both;
+}
+.page-change-enter-active {
+  position: relative;
+  z-index: 1;
+  animation: page-in 300ms cubic-bezier(.2, .74, .22, 1) both;
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes page-out {
+  to { opacity: 0; transform: translateX(-9px); }
+}
 .content-change-enter-active { animation: content-in 180ms ease-out both; }
 .toast-enter-active, .toast-leave-active { transition: opacity 160ms ease, translate 160ms ease; }
 .toast-enter-from, .toast-leave-to { opacity: 0; translate: 0 7px; }
@@ -231,6 +248,7 @@ a.record-row:hover { color: var(--red); }
   .toast-enter-active, .toast-leave-active { transition: none; }
   :where(.btn, .chip, .site-nav a, .account-link, .step-button, .account-tabs button, .account-stats button, .admin-navigation button, .work-card, .sample, .course-row, .listing):active:not(:disabled) { transform: none; }
   .page-change-enter-active, .content-change-enter-active { animation: none; }
+  .page-change-leave-active { display: none; animation: none; }
 }
 
 @media (max-width: 900px) {

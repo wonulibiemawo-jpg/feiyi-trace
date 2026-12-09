@@ -16,7 +16,7 @@ onMounted(refresh)
       </div>
     </section>
     <RouterView v-else v-slot="{ Component, route }">
-      <Transition name="page-change">
+      <Transition name="page-change" @before-leave="el => { el.inert = true }" @before-enter="el => { el.inert = false }">
         <component :is="Component" :key="route.path" />
       </Transition>
     </RouterView>
