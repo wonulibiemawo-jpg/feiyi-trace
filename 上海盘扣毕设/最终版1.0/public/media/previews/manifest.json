@@ -1,0 +1,82 @@
+{
+  "butterfly.jpg": {
+    "name": "butterfly-1ef31e1d41.webp",
+    "hash": "1ef31e1d413896bb4233002dc1420c910105b5aeb5f7631dfdcb05331a07dd31"
+  },
+  "butterfly-0.jpg": {
+    "name": "butterfly-0-b568bae666.webp",
+    "hash": "b568bae66663b8f2c53ad5e3824a65d2a32867ccbee1f9de635a6582b97b0a11"
+  },
+  "butterfly-1.jpg": {
+    "name": "butterfly-1-e38dc27508.webp",
+    "hash": "e38dc27508f5c43017742bd21882c5244f5a8b7baa462013bd8c930b0c0d67f1"
+  },
+  "butterfly-2.jpg": {
+    "name": "butterfly-2-1b3bbca6ea.webp",
+    "hash": "1b3bbca6ea8e7fc365135b8ef6b524dce1cc2f0bd6574c8f2ee174b75dc7020f"
+  },
+  "butterfly-3.jpg": {
+    "name": "butterfly-3-f736d02462.webp",
+    "hash": "f736d02462d222c1446be3e2864373e729c00168a01021a04566f6db5fb16673"
+  },
+  "pipa.jpg": {
+    "name": "pipa-87d18f9ab2.webp",
+    "hash": "87d18f9ab2ea633d99c78c44454e2568d053c111e4d165339788384be0539570"
+  },
+  "pipa-0.jpg": {
+    "name": "pipa-0-9d195bf841.webp",
+    "hash": "9d195bf84164b2318a5312a4387aaf43360c2c4538eadcb0b9215fb442155424"
+  },
+  "pipa-1.jpg": {
+    "name": "pipa-1-59aed10f2d.webp",
+    "hash": "59aed10f2d3ba9f31046ddd418b9e8c646d55415fcc72f803d1327b372c00ea1"
+  },
+  "pipa-2.jpg": {
+    "name": "pipa-2-a54e9c4ed2.webp",
+    "hash": "a54e9c4ed2d882ffd708852ff0be968276dc3704910166dd7adb24b435b3a1bb"
+  },
+  "pipa-3.jpg": {
+    "name": "pipa-3-1f18247cc8.webp",
+    "hash": "1f18247cc8a33e045782da1b4b02f83047b365e7083db10f14c8ecf849069fc8"
+  },
+  "gourd.jpg": {
+    "name": "gourd-480816fbae.webp",
+    "hash": "480816fbaec3a544eaa91f8fb6ad90fce1da16333eed1259f8679850229ba3aa"
+  },
+  "gourd-0.jpg": {
+    "name": "gourd-0-69463b3729.webp",
+    "hash": "69463b37290ee04f233d74a4e6175e18d0040bab1354e496fa6e980579296419"
+  },
+  "gourd-1.jpg": {
+    "name": "gourd-1-2173b5d7e8.webp",
+    "hash": "2173b5d7e8051cee4e7f86f7807994d256e0812e2681ad93e205abb211d60f0a"
+  },
+  "gourd-2.jpg": {
+    "name": "gourd-2-09239f99c0.webp",
+    "hash": "09239f99c0b72a0ec1582bddf3fda34ccd8cb9c5daf9a1168c0af87128fab005"
+  },
+  "gourd-3.jpg": {
+    "name": "gourd-3-5274a74f09.webp",
+    "hash": "5274a74f0963589e502e3c006193e29d0ba9acef97234f2a305b7d09b56dc686"
+  },
+  "grape.jpg": {
+    "name": "grape-c474c74f54.webp",
+    "hash": "c474c74f54630d69ae7253e7e446831925a442fe4b5bfbc18e8fe80fd6b4d7fe"
+  },
+  "grape-0.jpg": {
+    "name": "grape-0-b51fae9b83.webp",
+    "hash": "b51fae9b83e36e4f9197168bdaa7c406b931e58ab9a5c67292b467401eb227ce"
+  },
+  "grape-1.jpg": {
+    "name": "grape-1-2c631324d2.webp",
+    "hash": "2c631324d2381fef3a6a60ce1e8af8be71a223c1949571928fc134d9bd421086"
+  },
+  "grape-2.jpg": {
+    "name": "grape-2-0ec8a319a6.webp",
+    "hash": "0ec8a319a6eade472dfc48087b1a576ddc1fa329b1598146296dff4bf7b8b3c8"
+  },
+  "grape-3.jpg": {
+    "name": "grape-3-ed5484e000.webp",
+    "hash": "ed5484e00068d9ed6ab0a7619bcad009b18c423fa8dc5dc9bd0f75711c870c5c"
+  }
+}
